@@ -6,6 +6,9 @@ import pathlib
 
 from src.tidy import Tidy
 from src.subdir import Subdir
+from src.tidy.structure.FileCategoryOrganizationUnit import FileCategoryOrganizationUnit
+from src.options.Options import Options
+
 
 def run(options={"config": "config.json"}, preloaded_config=None):
 
@@ -25,30 +28,23 @@ def run(options={"config": "config.json"}, preloaded_config=None):
         watch = home+watch[1:]
     watch = pathlib.Path(watch)
 
-    options = {}
-    options["disable_extra"] = False
-    if "options" in config and "disable_extra" in config["options"]:
-        options["disable_extra"] = config["options"]["disable_extra"]
-        
-    options["disable_leftover"] = False
-    if "options" in config and "disable_leftover" in config["options"]:
-        options["disable_leftover"] = config["options"]["disable_leftover"]
+    options = Options.from_config(config)
 
     folders = {}
     if not options["disable_extra"]:
-        folders["extra"] = {
-            "path": watch / "Extra/",
-            "reg": None
-        }
+        folders["extra"] = FileCategoryOrganizationUnit(
+            path=watch / "Extra/",
+            regex=None
+        )
         
     if not options["disable_leftover"]:
-        folders["leftover"] = {
-            "path": watch / "Leftover/",
-            "reg": None
-        }
+        folders["leftover"] = FileCategoryOrganizationUnit(
+            path=watch / "Leftover/",
+            regex=None
+        )
     
     Tidy.sort(config, folders, watch, options)
-    Subdir.link(config, folders, watch)              
+    Subdir.link(config, folders, watch, options)
                     
 if __name__ == "__main__":
     print("Running whole TidyUpper Script")

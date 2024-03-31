@@ -1,16 +1,19 @@
 import os
 import re
 import json
+import pathlib
 
 from src.util import Helper
+from src.tidy.structure.FileCategoryOrganizationUnit import FileCategoryOrganizationUnit
 
-def sort(config=None, folders=None, watch=None, options={}):
-    if None in [config, folders, watch]:
+
+def sort(config=None, folders=None, watch: pathlib.Path = None, options=None):
+    if None in [config, folders, watch, options]:
         raise ValueError("Missing parameters")
 
-    if not "folder" in config:
+    if "folder" not in config:
         raise ValueError("Config missing mandatory folder section")
-        
+
     for entry in range(len(config["folder"])):
         try:
             entryjson = config["folder"][entry]
@@ -23,16 +26,16 @@ def sort(config=None, folders=None, watch=None, options={}):
                 filereg = filereg + "[.]" + ftype + "|"
             filereg = filereg[:-1] + ")"
 
-            folders[str(entry)] = {
-                "path": watch / path,
-                "reg": filereg
-            }
+            folders[str(entry)] = FileCategoryOrganizationUnit(
+                path=watch / path,
+                regex=filereg
+            )
         except Exception as e:
-            print("Syntax Error at entry "+str(entry)+ " ; "+str(e))
+            print("Syntax Error at entry " + str(entry) + " ; " + str(e))
 
     for folder in folders.values():
-        if not os.path.exists(folder["path"]):
-            os.mkdir(folder["path"])
+        if not os.path.exists(folder.path):
+            os.mkdir(folder.path)
 
     files = os.listdir(watch)
     # Move unconfigured folders into Extra directory
@@ -46,7 +49,7 @@ def sort(config=None, folders=None, watch=None, options={}):
         for folder in folders.values():
             if Helper.are_same_file(folder["path"], watch / file):
                 known_folder = True
-        if not known_folder and not options["disable_extra"]:
+        if not known_folder and not options.disable_extra:
             new_file = Helper.prepare_new_filename(folders["extra"]["path"] / file)
             os.rename(watch / file, new_file)
 
@@ -67,7 +70,7 @@ def sort(config=None, folders=None, watch=None, options={}):
                     os.rename(abs_file, new_file)
                     matched = True
                     break
-            if not matched and not options["disable_leftover"]:
+            if not matched and not options.disable_leftover:
                 new_file = Helper.prepare_new_filename(folders["leftover"]["path"] / file)
                 os.rename(abs_file, new_file)
         except PermissionError:

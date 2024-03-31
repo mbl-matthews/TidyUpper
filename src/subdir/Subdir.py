@@ -1,14 +1,13 @@
 import os
 
-def link(config=None, folders=None, watch=None):
-    if None in [config, folders, watch]:
+from src.options.Options import Options
+
+
+def link(config=None, folders=None, watch=None, options: Options=None):
+    if None in [config, folders, watch, options]:
         raise ValueError("Missing parameters")
-    
-    if "options" not in config and "sub_for_datatype" not in config["options"]:
-        raise ValueError("Config missing mandatory options section")
-        
-    sub_dirs = config["options"]["sub_for_datatype"]
-    if sub_dirs == True:
+
+    if options.sub_for_datatype:
         for folder in folders.values():
             files = os.listdir(folder["path"])
             files = [ e for e in files if os.path.isfile(folder["path"] / e)]

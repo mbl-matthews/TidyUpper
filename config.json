@@ -22,20 +22,37 @@
             ]
         },
         {
-            "path": "EXEs",
+            "path": "Executables",
             "filetypes": [
                 "exe",
                 "msi"
             ]
         },
         {
-            "path": "ISOs",
+            "path": "Image Files",
             "filetypes": [
                 "iso"
             ]
         },
         {
-            "path": "Images",
+            "path": "Music",
+            "filetypes": [
+                "mp3",
+                "wav",
+                "flac"
+            ]
+        },
+        {
+            "path": "Videos",
+            "filetypes": [
+                "mkv",
+                "mp4",
+                "avi",
+                "mov"
+            ]
+        },
+        {
+            "path": "Pictures",
             "filetypes": [
                 "jpg",
                 "jpeg",
@@ -45,7 +62,7 @@
         }
     ],
     "options": {
-        "sub_for_datatype": true,
+        "sub_for_datatype": false,
         "disable_extra": false,
         "disable_leftover": false
     }
